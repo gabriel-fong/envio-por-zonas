@@ -1,0 +1,24 @@
+/* Panel de Envío por Zonas. Separación con flex + gap; el padding va solo en las tarjetas y el pie. */
+.zone-settings { display: flex; flex-direction: column; gap: 16px; max-width: 960px; padding-top: 12px; }
+.zone-settings__add { align-self: flex-start; }
+.zone-settings__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.zone-settings__name { flex: 0 0 150px; font-weight: 600; }
+.zone-settings__field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.zone-settings .zone-settings__number { width: 80px; }
+.zone-settings .zone-settings__price { width: 110px; }
+.zone-settings .zone-settings__text { flex: 1 1 280px; width: auto; }
+.zone-settings__footer { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; background: #fff; border: 1px solid #c3c4c7; }
+.zone-settings__status--error { color: #b32d2e; }
+
+.zone-card { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: #fff; border: 1px solid #c3c4c7; }
+.zone-card__header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.zone-card .zone-card__name { flex: 1 1 200px; font-weight: 600; }
+.zone-card__title,
+.zone-card__help { margin: 0; }
+.zone-card__title { font-size: 14px; }
+.zone-card__help { color: #646970; }
+.zone-card__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.zone-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: #2271b1; color: #fff; }
+.zone-chip__remove { padding: 0; background: none; border: 0; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.zone-chip__remove:focus-visible { outline: 2px solid currentColor; }

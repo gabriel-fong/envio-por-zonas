@@ -1,0 +1,16 @@
+# Al subir una etiqueta v1.2.3, publica la versión con el ZIP y update.json que leen los sitios.
+name: Publicar versión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/build.mjs "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" build/envio-por-zonas.zip build/update.json --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
