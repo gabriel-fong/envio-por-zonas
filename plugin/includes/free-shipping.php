@@ -1,7 +1,8 @@
 <?php
 /**
- * Envío gratis de WooCommerce, solo en las zonas que lo tienen marcado. Cuando aplica, reemplaza al estándar;
- * el express y el recojo siguen disponibles.
+ * Envío gratis de WooCommerce, solo en las zonas que lo tienen marcado. Cuando aplica, reemplaza al estándar:
+ * se quita de la lista o, si el panel lo pide, queda a la vista sin poder elegirse (meta _epz_replaced).
+ * El express y el recojo siguen disponibles.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -27,7 +28,32 @@ add_filter( 'woocommerce_package_rates', function ( $rates ) {
 		foreach ( [ '_epz_min_days', '_epz_max_days', '_epz_note' ] as $key ) {
 			if ( isset( $meta[ $key ] ) ) $rates[ $free ]->add_meta_data( $key, $meta[ $key ] );
 		}
-		unset( $rates[ $id ] );
+		if ( epz_settings()['free']['show_standard'] ) $rate->add_meta_data( '_epz_replaced', '1' );
+		else unset( $rates[ $id ] );
 	}
 	return [ $free => $rates[ $free ] ] + $rates;
+}, 20 );
+
+function epz_is_replaced( $rate ) {
+	return $rate instanceof WC_Shipping_Rate && ! empty( $rate->get_meta_data()['_epz_replaced'] );
+}
+
+// El navegador solo la muestra deshabilitada. Si aun así llega elegida, aquí se cambia por el gratis
+add_action( 'woocommerce_after_calculate_totals', function ( $cart ) {
+	if ( ! WC()->session ) return;
+	$chosen  = (array) WC()->session->get( 'chosen_shipping_methods', [] );
+	$changed = false;
+	foreach ( WC()->shipping()->get_packages() as $key => $package ) {
+		$rates = $package['rates'] ?? [];
+		if ( ! epz_is_replaced( $rates[ $chosen[ $key ] ?? '' ] ?? null ) ) continue;
+		foreach ( $rates as $id => $rate ) {
+			if ( 'free_shipping' !== $rate->get_method_id() ) continue;
+			$chosen[ $key ] = $id;
+			$changed        = true;
+			break;
+		}
+	}
+	if ( ! $changed ) return;
+	WC()->session->set( 'chosen_shipping_methods', $chosen );
+	$cart->calculate_totals(); // Ya no queda ninguna reemplazada elegida: no se repite
 }, 20 );

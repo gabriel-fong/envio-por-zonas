@@ -20,6 +20,8 @@ function epz_rate_info( callable $meta, ?DateTimeInterface $since = null ) {
 
 function epz_cart_rate_info( WC_Shipping_Rate $rate ) {
 	$data = $rate->get_meta_data();
+	// Reemplazada por el envío gratis: en lugar de su recargo y su nota, dice por qué no se puede elegir
+	if ( epz_is_replaced( $rate ) ) $data = [ '_epz_surcharge' => '', '_epz_note' => epz_settings()['texts']['replaced_note'] ] + $data;
 	return epz_rate_info( function ( $key ) use ( $data ) { return $data[ $key ] ?? ''; } );
 }
 

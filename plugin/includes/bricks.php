@@ -13,12 +13,16 @@ defined( 'ABSPATH' ) || exit;
 add_filter( 'bricks/woocommerce/shipping_options/primary_label', function ( $label, $rate ) {
 	remove_action( 'woocommerce_after_shipping_rate', 'epz_print_rate_details' );
 	$details = $rate instanceof WC_Shipping_Rate ? epz_rate_details_html( $rate ) : '';
-	return $details ? '<span class="shipping-rate"><span class="shipping-rate__name">' . $label . '</span>' . $details . '</span>' : $label;
+	return $details ? '<span class="' . esc_attr( epz_rate_class( $rate ) ) . '"><span class="shipping-rate__name">' . $label . '</span>' . $details . '</span>' : $label;
+}, 10, 2 );
+
+add_filter( 'bricks/woocommerce/shipping_options/secondary_label', function ( $label, $rate ) {
+	return '' !== $label && epz_is_replaced( $rate ) && epz_show_details() ? '<del class="shipping-rate__old-price">' . $label . '</del>' : $label;
 }, 10, 2 );
 
 // El aviso va dentro del elemento: Bricks lo reemplaza entero al refrescar, y afuera se repetiría
 add_filter( 'bricks/frontend/render_element', function ( $html, $element ) {
-	if ( 'woocommerce-shipping-options' !== ( $element->name ?? '' ) || ! is_string( $html ) ) return $html;
+	if ( 'woocommerce-shipping-options' !== ( $element->name ?? '' ) || ! is_string( $html ) || ! epz_show_details() ) return $html;
 	$notice = epz_notice();
 	$end    = strrpos( $html, '</div>' );
 	if ( ! $notice || false === $end ) return $html;

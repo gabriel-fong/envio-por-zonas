@@ -4,6 +4,7 @@
  *
  * zones    => [ [ id, name, standard, express, free_shipping, note, districts => [ [ id, name ] ] ] ]
  * fallback => [ standard, express, free_shipping, note ]  (distritos sin zona)
+ * free     => [ show_standard ]  (con envío gratis, el estándar se ve tachado en vez de quitarse)
  * standard y express => [ price, min_days, max_days ]. Un precio vacío no es 0: esa tarifa no llega a la zona.
  */
 
@@ -14,6 +15,7 @@ function epz_defaults() {
 	return [
 		'zones'    => [],
 		'fallback' => [ 'standard' => $rate, 'express' => $rate, 'free_shipping' => true, 'note' => '' ],
+		'free'     => [ 'show_standard' => false ],
 		'weight'   => [
 			'divisor'     => '',
 			'limit'       => '',
@@ -30,6 +32,7 @@ function epz_defaults() {
 			'eta_tomorrow'   => 'Llega mañana, {fecha}',
 			'eta_today'      => 'Llega hoy, {fecha}',
 			'surcharge_note' => 'Incluye +{recargo} % por pesar más de {limite}',
+			'replaced_note'  => 'Reemplazado por el envío gratis',
 			'notice_district'    => 'Elige tu distrito para ver el costo del envío a domicilio.',
 			'notice_unavailable' => 'No hay envío a domicilio a tu distrito.',
 		],
@@ -110,6 +113,8 @@ function epz_sanitize_settings( $raw ) {
 	}
 
 	$clean['fallback'] = epz_clean_zone_fields( $part( 'fallback' ) );
+
+	$clean['free']['show_standard'] = ! empty( $part( 'free' )['show_standard'] );
 
 	$weight = $part( 'weight' );
 	foreach ( [ 'divisor', 'limit', 'surcharge', 'quote_limit' ] as $key ) $clean['weight'][ $key ] = epz_clean_number( $weight[ $key ] ?? '' );

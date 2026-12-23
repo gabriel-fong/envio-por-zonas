@@ -3,7 +3,7 @@
 Cobra el envío según el distrito del cliente en Perú.
 
 - Zonas de distritos con tarifa estándar y express, y una tarifa para el resto del país.
-- Envío gratis solo en las zonas que elijas. Cuando aplica, reemplaza al estándar.
+- Envío gratis solo en las zonas que elijas. Cuando aplica, reemplaza al estándar, que se quita de la lista o queda a la vista, tachado.
 - Recargo por peso real o volumétrico, y límite desde el que se cotiza a mano.
 - Fecha de entrega en días hábiles, con hora límite y feriados nacionales, en el checkout, Gracias, Mi cuenta y los correos.
 - Exportar e importar la configuración entre sitios.
@@ -22,7 +22,7 @@ Cobra el envío según el distrito del cliente en Perú.
 
 ## En cada builder
 
-El cálculo es el mismo en todos. El diseño va en el proyecto, con estas clases: `shipping-rate`, `shipping-rate__name`, `shipping-rate__eta`, `shipping-rate__surcharge`, `shipping-rate__note` y `shipping-notice`.
+El cálculo es el mismo en todos. El diseño va en el proyecto, con estas clases: `shipping-rate`, `shipping-rate__name`, `shipping-rate__eta`, `shipping-rate__surcharge`, `shipping-rate__note`, `shipping-rate__old-price` y `shipping-notice`. La opción reemplazada por el envío gratis lleva `shipping-rate--replaced`.
 
 - **Cualquiera:** `[epz_shipping field="eta"]` muestra un dato del envío elegido y se actualiza solo en el checkout. Datos: `eta` (fecha), `surcharge` (recargo), `note` (nota) y `notice` (aviso cuando no hay envío a domicilio). En PHP, `epz_current_shipping()` devuelve los cuatro.
 - **Bricks:** fecha, recargo, nota y aviso salen en el elemento «Shipping options»; desde Bricks 2.4.5, dentro de cada opción. Etiquetas dinámicas para el resumen del pedido y Gracias: `{shipping_eta}`, `{shipping_surcharge}`, `{shipping_note}` y `{shipping_notice}`. Fuera del resumen, en el checkout, usa el shortcode.
@@ -44,6 +44,7 @@ Lo que solo necesita un cliente va en su sitio, con estos filtros, no en el plug
 | `epz_rate` | La tarifa antes de mostrarla |
 | `epz_holidays` | Los feriados de un año |
 | `epz_rate_info` | Los textos de una tarifa: fecha, recargo y nota |
+| `epz_show_details` | `false` si el proyecto pinta esos textos a su manera (las etiquetas y el shortcode siguen funcionando) |
 
 La acción `epz_settings_saved` corre al guardar el panel.
 

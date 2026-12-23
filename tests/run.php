@@ -106,6 +106,14 @@ check( 'misma dirección', epz_customer_district(), $near );
 do_action( 'woocommerce_checkout_update_order_review', $_POST['post_data'] );
 $_POST = [];
 check( 'distrito recordado en la sesión', epz_customer_district(), $near );
+$_POST = [ 'post_data' => 'billing_distrito=' ];
+check( 'distrito vaciado: no se usa el recordado', epz_customer_district(), 0 );
+do_action( 'woocommerce_checkout_update_order_review', $_POST['post_data'] );
+$_POST = [];
+update_user_meta( 1, 'billing_distrito', (string) $far );
+wp_set_current_user( 1 );
+check( 'inicia sesión sin haber elegido: distrito de su cuenta', epz_customer_district(), $far );
+wp_set_current_user( 0 );
 
 WC()->customer->set_shipping_country( 'CL' );
 WC()->customer->set_billing_country( 'CL' );
@@ -156,6 +164,33 @@ check( 'express elegido se respeta al llegar al gratis', WC()->session->get( 'ch
 $choose( $near, $standard, $near, 9 );
 check( 'estándar elegido pasa a gratis', WC()->session->get( 'chosen_shipping_methods' ), [ $free ] );
 check( 'total sin envío', (float) WC()->cart->get_total( 'edit' ), 900.0 );
+
+// Estándar a la vista, tachado
+$config['free'] = [ 'show_standard' => true ];
+sleep( 1 ); // WooCommerce marca su caché de tarifas por segundo
+epz_save_settings( $config );
+check( 'gratis primero, estándar a la vista', array_keys( $rates( $near, $light, 9 ) ), [ $free, $standard, $express, $pickup ] );
+$shown = WC()->shipping()->get_packages()[0]['rates'];
+check( 'estándar reemplazado', [ epz_is_replaced( $shown[ $standard ] ), epz_is_replaced( $shown[ $express ] ), epz_is_replaced( $shown[ $free ] ) ], [ true, false, false ] );
+check( 'dice por qué no se elige', epz_cart_rate_info( $shown[ $standard ] )['note'], epz_settings()['texts']['replaced_note'] );
+check( 'precio tachado', substr_count( wc_cart_totals_shipping_method_label( $shown[ $standard ] ), '<del class="shipping-rate__old-price">' ), 1 );
+check( 'los demás precios, normales', str_contains( wc_cart_totals_shipping_method_label( $shown[ $express ] ), '<del' ), false );
+WC()->session->set( 'chosen_shipping_methods', [ $standard ] );
+WC()->cart->calculate_totals();
+check( 'elegir el reemplazado cobra gratis', [ WC()->session->get( 'chosen_shipping_methods' ), (float) WC()->cart->get_total( 'edit' ) ], [ [ $free ], 900.0 ] );
+WC()->session->set( 'chosen_shipping_methods', [ $express ] );
+WC()->cart->calculate_totals();
+check( 'express se respeta con el estándar a la vista', WC()->session->get( 'chosen_shipping_methods' ), [ $express ] );
+check( 'sin gratis, el estándar es normal', epz_is_replaced( $rates( $near, $light ) ? WC()->shipping()->get_packages()[0]['rates'][ $standard ] : null ), false );
+$choose( $near, $standard, $near, 9 );
+check( 'estándar elegido pasa a gratis, a la vista', WC()->session->get( 'chosen_shipping_methods' ), [ $free ] );
+add_filter( 'epz_show_details', '__return_false' );
+check( 'textos apagados por el proyecto', epz_rate_details_html( $shown[ $express ] ), '' );
+remove_filter( 'epz_show_details', '__return_false' );
+unset( $config['free'] );
+sleep( 1 );
+epz_save_settings( $config );
+check( 'configuración de la 0.1.0: sin cambios', epz_settings()['free'], [ 'show_standard' => false ] );
 
 $choose( $near, $express, $far, 1 );
 check( 'express que ya no llega pasa a estándar', WC()->session->get( 'chosen_shipping_methods' ), [ $standard ] );

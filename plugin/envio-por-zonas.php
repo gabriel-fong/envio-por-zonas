@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Envío por Zonas para WooCommerce
  * Description:       Cobra el envío según el distrito del cliente (Perú): zonas con tarifa estándar y express, envío gratis por zona, recargo por peso y fecha de entrega.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce, ubigeo-peru

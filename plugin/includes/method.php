@@ -71,5 +71,5 @@ function epz_surcharge_text( $percent ) {
 
 // WooCommerce oculta al cliente la meta que empieza con «_»; en el pedido del admin hay que pedirlo
 add_filter( 'woocommerce_hidden_order_itemmeta', function ( $keys ) {
-	return array_merge( $keys, [ '_epz_type', '_epz_min_days', '_epz_max_days', '_epz_note', '_epz_surcharge' ] );
+	return array_merge( $keys, [ '_epz_type', '_epz_min_days', '_epz_max_days', '_epz_note', '_epz_surcharge', '_epz_replaced' ] );
 } );

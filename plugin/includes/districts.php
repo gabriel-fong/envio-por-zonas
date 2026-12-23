@@ -42,7 +42,8 @@ function epz_customer_district() {
 
 add_action( 'woocommerce_checkout_update_order_review', function () {
 	$district = epz_posted_district();
-	if ( null !== $district && WC()->session ) WC()->session->set( 'epz_district', $district );
+	// Vacío no se recuerda: si el cliente inicia sesión después, vale el distrito de su cuenta
+	if ( null !== $district && WC()->session ) WC()->session->set( 'epz_district', $district ?: null );
 }, 5 );
 
 // El distrito forma parte del paquete: al cambiarlo, WooCommerce recalcula en vez de usar la tarifa guardada

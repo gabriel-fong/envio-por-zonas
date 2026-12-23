@@ -132,6 +132,12 @@
 
 	function text(label, key) { return row(label, input(settings.texts, key, { className: 'large-text zone-settings__text', ariaLabel: label })); }
 
+	function showStandard() {
+		const box = el('input', { type: 'checkbox', checked: !!settings.free.show_standard });
+		box.addEventListener('change', () => { settings.free.show_standard = box.checked; change(); });
+		return field(box, 'Mostrar el estándar tachado, sin poder elegirlo');
+	}
+
 	function render() {
 		const { weight, delivery } = settings;
 		const newRate = () => ({ price: '', min_days: '', max_days: '' });
@@ -144,6 +150,8 @@
 				root.querySelectorAll('.zone-card__name')[settings.zones.length - 1].focus();
 			}, 'button zone-settings__add'),
 			card('Resto del país', 'Se cobra cuando el distrito no está en ninguna zona. Sin precio, no hay envío a esos distritos.', ...zoneFields(settings.fallback)),
+			card('Envío gratis', 'El monto mínimo se pone en el método «Envío gratuito» de WooCommerce. Cuando el pedido lo alcanza, el gratis reemplaza al estándar.',
+				row('Estándar', showStandard())),
 			card('Peso del paquete', 'Se usa el mayor entre el peso real y el volumétrico. Una regla vacía no se aplica.',
 				row('Peso volumétrico', field('Largo × ancho × alto (cm) ÷', number(weight, 'divisor'))),
 				row('Recargo', field('Más de', number(weight, 'limit'), weightUnit), field('sube el envío', number(weight, 'surcharge'), '%')),
@@ -155,7 +163,7 @@
 				dateList('Días sin despacho', 'closed_days'),
 				dateList('Feriados con despacho', 'worked_days')),
 			card('Textos', 'Datos disponibles: {desde}, {hasta} y {fecha} en las entregas; {recargo} y {limite} en los de peso.',
-				text('Entre dos fechas', 'eta_range'), text('Una fecha', 'eta_single'), text('Mañana', 'eta_tomorrow'), text('Hoy', 'eta_today'), text('Recargo por peso', 'surcharge_note'),
+				text('Entre dos fechas', 'eta_range'), text('Una fecha', 'eta_single'), text('Mañana', 'eta_tomorrow'), text('Hoy', 'eta_today'), text('Recargo por peso', 'surcharge_note'), text('Estándar reemplazado por el gratis', 'replaced_note'),
 				text('Sin distrito elegido', 'notice_district'), text('Distrito sin envío', 'notice_unavailable')),
 			footer);
 	}
