@@ -2,11 +2,12 @@
 /**
  * Plugin Name:       Envío por Zonas para WooCommerce
  * Description:       Cobra el envío según el distrito del cliente (Perú): zonas con tarifa estándar y express, envío gratis por zona, recargo por peso y fecha de entrega.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce, ubigeo-peru
  * Author:            Gabriel Fong
+ * Author URI:        https://gabrielfongweb.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Update URI:        https://github.com/gabriel-fong/envio-por-zonas
